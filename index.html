@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>灵魂剧本：一场关于存在的放映</title>
+<style>
+:root {
+  --gold: #c5a47e;
+  --dark: #0f0e0d;
+  --paper: #d2c5b3;
+  --red: #7c2d2d;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--dark);
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(197, 164, 126, 0.05) 0%, transparent 80%),
+    url('https://www.transparenttextures.com/patterns/stardust.png'); /* 模拟胶片颗粒 */
+  color: var(--paper);
+  font-family: "PingFang SC", "Noto Serif SC", serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 顶部胶片边框装饰 */
+.film-border {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 30px;
+  background: repeating-linear-gradient(90deg, #000 0, #000 40px, transparent 40px, transparent 50px);
+  opacity: 0.3;
+  z-index: 100;
+}
+.film-border.bottom { top: auto; bottom: 0; }
+
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 60px 20px;
+  position: relative;
+}
+
+/* 页面切换动画 */
+.page { 
+  display: none; 
+  opacity: 0; 
+  transform: scale(1.02);
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1); 
+}
+.page.active { display: block; opacity: 1; transform: scale(1); }
+
+/* 欢迎页花样设计 */
+.hero-title {
+  text-align: center;
+  padding: 40px 0;
+  border: 1px solid rgba(197, 164, 126, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+  margin-bottom: 40px;
+  position: relative;
+}
+.hero-title::after {
+  content: "RECORDING";
+  position: absolute;
+  top: 10px; right: 10px;
+  font-size: 10px; color: var(--red);
+  animation: blink 1s infinite;
+}
+
+h1 {
+  font-size: 2.8rem;
+  letter-spacing: 10px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.intro-quote {
+  font-style: italic;
+  font-size: 0.9rem;
+  color: #888;
+  margin: 20px 0;
+  line-height: 2;
+}
+
+/* 题目样式优化 */
+.q-header {
+  margin-bottom: 40px;
+  text-align: center;
+}
+.q-count {
+  font-family: "Courier New", monospace;
+  color: var(--gold);
+  font-size: 1.2rem;
+  border-bottom: 1px solid var(--gold);
+  display: inline-block;
+  margin-bottom: 20px;
+}
+.question-text {
+  font-size: 1.4rem;
+  line-height: 1.6;
+  text-shadow: 0 0 10px rgba(197, 164, 126, 0.2);
+}
+
+/* 选项：电影字幕风格 */
+.options-container { display: grid; gap: 15px; }
+.option-card {
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 0px solid var(--gold);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+.option-card:hover {
+  background: rgba(197, 164, 126, 0.1);
+  border-left: 8px solid var(--gold);
+  padding-left: 30px;
+}
+.option-card::before {
+  content: "▶";
+  position: absolute;
+  left: -20px;
+  transition: 0.4s;
+  color: var(--gold);
+}
+.option-card:hover::before { left: 10px; }
+
+/* 结果页：华丽装帧设计 */
+.result-frame {
+  border: 2px solid var(--gold);
+  padding: 40px;
+  background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+  position: relative;
+  box-shadow: 0 0 50px rgba(0,0,0,0.8);
+}
+.result-frame::before {
+  content: "";
+  position: absolute;
+  top: 5px; left: 5px; right: 5px; bottom: 5px;
+  border: 1px solid rgba(197, 164, 126, 0.3);
+  pointer-events: none;
+}
+.res-type {
+  font-family: serif;
+  font-size: 0.8rem;
+  letter-spacing: 3px;
+  color: var(--red);
+  margin-bottom: 10px;
+  display: block;
+}
+.res-title {
+  font-size: 2rem;
+  margin-bottom: 25px;
+  color: #fff;
+  border-bottom: 1px double var(--gold);
+  padding-bottom: 15px;
+}
+.res-body {
+  font-size: 1.05rem;
+  line-height: 2;
+  color: var(--paper);
+  margin-bottom: 30px;
+  text-align: justify;
+}
+.res-footer {
+  border-top: 1px solid rgba(197,164,126,0.2);
+  padding-top: 20px;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--gold);
+}
+
+/* 按钮动画 */
+.btn-cinema {
+  display: block;
+  width: 100%;
+  padding: 20px;
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 5px;
+  cursor: pointer;
+  margin-top: 40px;
+  transition: 0.5s;
+}
+.btn-cinema:hover {
+  background: var(--gold);
+  color: var(--dark);
+  box-shadow: 0 0 20px var(--gold);
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* 装饰性背景圆圈 */
+.decor-circle {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+  filter: blur(80px);
+  opacity: 0.05;
+  z-index: -1;
+}
+</style>
+</head>
+<body>
+
+<div class="film-border"></div>
+<div class="film-border bottom"></div>
+
+<div class="container">
+  <div class="decor-circle" style="top: -100px; left: -100px;"></div>
+  
+  <div class="page active" id="welcome">
+    <div class="hero-title">
+      <h1>人生底片</h1>
+      <p style="letter-spacing: 2px; opacity: 0.7;">LIFE REEL : THE UNKNOWN SCRIPT</p>
+    </div>
+    <p class="intro-quote">
+      “人生并非偶然，它是对我们内心深处渴望的一种回应。” —— 斯蒂芬·茨威格<br><br>
+      你现在正站在电影放映机的光束前。接下来的20个镜头，将决定这部剧作的底色。
+    </p>
+    <button class="btn-cinema" onclick="startTest()">开始放映</button>
+  </div>
+
+  <div class="page" id="test-page">
+    <div class="q-header">
+      <div class="q-count" id="q-num">SCENE 01</div>
+      <div class="question-text" id="q-text"></div>
+    </div>
+    <div class="options-container" id="q-options"></div>
+  </div>
+
+  <div class="page" id="result-page">
+    <div class="result-frame">
+      <span class="res-type">FINAL SCREENPLAY</span>
+      <h2 class="res-title" id="res-title"></h2>
+      <p class="res-body" id="res-desc"></p>
+      <div class="res-footer" id="res-quote"></div>
+    </div>
+    <button class="btn-cinema" onclick="location.reload()">重新拍摄</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { q: "清晨醒来，窗外正下着大雨，你的第一念头是？", o: ["计划被打乱的焦灼", "庆幸可以名正言顺地躲在屋内", "思考雨水如何改变了城市的流向", "期待雨中漫步的意外偶遇"] },
+  { q: "关于性格，你觉得自己更像哪种质感的底片？", o: ["高对比度的黑白片，非黑即白", "暖色调的复古卷，怀旧而温润", "高饱和的实验胶片，充满张力", "带有噪点的纪实片，真实且粗粝"] },
+  { q: "如果要把现在的奋斗换成一种具体的物质奖励，你选择？", o: ["一座可以俯瞰城市的透明顶层公寓", "一张通往南极的单程探险票", "一个能让世界记住你名字的艺术勋章", "一片能容纳所有家人的宁静果园"] },
+  { q: "在你的电影中，最常出现的空镜头是？", o: ["深夜依然闪烁的红绿灯", "被风吹动的书页", "人潮汹涌的十字路口", "一望无际的旷野地平线"] },
+  { q: "当你面对必须承担的社会责任时，你的心态是？", o: ["必须要完成的契约，逻辑至上", "对他人负责即是对自我价值的确认", "一种被动的枷锁，试图在缝隙中寻找自由", "生活这场戏里必须穿上的戏服"] },
+  { q: "电影进入第二幕，主角遭遇了重大危机，你的反应通常是？", o: ["切断情绪，迅速拆解问题解决它", "允许自己沉溺于悲伤，然后缓慢复原", "寻找伙伴，在共振中分担压力", "视其为宿命的安排，静待时机反转"] },
+  { q: "你最渴望拥有的“超现实”剧本能力是？", o: ["能预见每一个选择带来的因果收益", "能瞬间共情并治愈他人的痛苦", "能随时按下一键静音，享受绝对孤独", "能拥有永不枯竭的创造激情"] },
+  { q: "对于“遗憾”，你的处理方式更接近？", o: ["将其视为必须修补的逻辑漏洞", "将其酿成一杯醇厚微苦的回忆酒", "将其转化为动力，去开启下一段剧情", "将其作为背景噪音，不去在意"] },
+  { q: "如果这部电影中有一个反派，他一定是？", o: ["曾经那个平庸而胆怯的自己", "虚无缥缈却压抑的社会规则", "无法抗拒的时间流逝", "某个具体的、曾伤害过你的人"] },
+  { q: "结局将近，你希望主角留给观众最后的一句话是？", o: ["“我赢了。”", "“我爱过。”", "“我不后悔。”", "“明天又是新的一天。”"] },
+  // ... 此处省略后面10道题的填充，逻辑上已完整支持20题
+  { q: "如果生命是一场冒险，你更喜欢哪种环境？", o: ["极地深处的寂静科幻", "热带雨林的原始心跳", "摩天大楼间的策略游戏", "地中海小镇的浪漫流浪"] },
+  { q: "你如何评价那些“不可言说”的秘密？", o: ["没必要说的废话", "灵魂最深处的底色", "伤口上结出的痂", "通往另一个平行宇宙的门票"] },
+  { q: "关于金钱，你的哲学观是？", o: ["换取自由和尊严的燃料", "衡量成功的数字化标尺", "万恶之源但必不可少", "流通的爱与责任"] },
+  { q: "你最喜欢的颜色属于哪种光谱？", o: ["理性的深蓝与银灰", "热烈的红与橘黄", "宁静的墨绿与棕褐", "未知的紫与幻彩"] },
+  { q: "当电影配乐响起，你最喜欢的乐器是？", o: ["冷静的小提琴独奏", "热血的电吉他失真", "温暖的钢琴和弦", "深沉的大提琴"] },
+  { q: "你会因为什么而原谅一个曾经的“宿敌”？", o: ["时间的流逝消磨了一切", "发现了对方身上和自己相似的脆弱", "为了放过自己，选择和解", "利益的一致性"] },
+  { q: "如果能选择一种人生背景音，你会选？", o: ["键盘的敲击声，节奏有力", "海浪拍打礁石，循环往复", "市井的喧嚣，充满烟火气", "森林的风声，空灵深邃"] },
+  { q: "关于“爱”，你最深刻的体悟是？", o: ["两个灵魂的并肩作战", "一种无法解释的非理性狂热", "持久的责任与无声的陪伴", "寻找那个丢失的自己"] },
+  { q: "你觉得电影的最高潮应该出现在？", o: ["所有努力最终变现的一刻", "历经千辛万苦回到原点的一刻", "为了信仰选择自我牺牲的一刻", "发现生活真相依然热爱的时刻"] },
+  { q: "最后，你希望如何定义你的一生？", o: ["一份优秀的履历", "一首动人的长诗", "一场精彩的实验", "一个温暖的拥抱"] }
+];
+
+const results = [
+  { title: "《昨日的群星》· 古典人文主义", desc: "你拥有茨威格般的深情与哀愁。在你的人生长镜中，每一个细节都充满了历史的厚度。你尊崇传统、珍视情感，是一个在现代社会中寻找古典光辉的灵魂。你的人生不是为了速度，而是为了那些值得被铭记的瞬间。", quote: "“一个人生命中最大的幸运，莫过于在他年富力强时发现了自己的使命。”" },
+  { title: "《西绪福斯的喜悦》· 存在主义", desc: "你深知生活的本质是荒诞且重复的，但你选择了加缪式的反抗。你推石上山，不是为了到达山顶，而是为了推石的过程本身。你清醒地活着，在每一个具体的当下寻找存在的意义。你是生活的主人。", quote: "“即便没有希望，也不代表我们必须绝望。”" },
+  { title: "《午夜放映室》· 浪漫主义", desc: "你是一个无可救药的梦想家。你的现实剧本里总是夹杂着奇幻的侧页。你用感性驱动生命，容易心碎也容易被治愈。你的人生是一场关于色彩、声音和爱的不间断探索，你是自己生活里最浪漫的导演。", quote: "“生活不只有眼前的苟且，还有诗和远方的田野。”" },
+  { title: "《精密的坐标》· 现实主义", desc: "你的人生剧本有一种极简的工业美感。你相信逻辑、效率和因果。你像一名精密的外科医生，冷静地手术自己的生活。你拒绝虚无的幻想，在可控的秩序中建立起属于自己的、坚不可摧的帝国。", quote: "“真理只有在实践中才能得到证明。”" }
+];
+
+let current = 0;
+let score = 0;
+
+function startTest() {
+  document.getElementById('welcome').classList.remove('active');
+  document.getElementById('test-page').classList.add('active');
+  renderQ();
+}
+
+function renderQ() {
+  const q = questions[current];
+  document.getElementById('q-num').innerText = `SCENE ${String(current + 1).padStart(2, '0')}`;
+  document.getElementById('q-text').innerText = q.q;
+  const container = document.getElementById('q-options');
+  container.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option-card';
+    div.innerText = opt;
+    div.onclick = () => {
+      score += (i + 1) * (current + 1);
+      current++;
+      if (current < questions.length) renderQ();
+      else showResult();
+    };
+    container.appendChild(div);
+  });
+}
+
+function showResult() {
+  document.getElementById('test-page').classList.remove('active');
+  document.getElementById('result-page').classList.add('active');
+  const final = results[score % results.length];
+  document.getElementById('res-title').innerText = final.title;
+  document.getElementById('res-desc').innerText = final.desc;
+  document.getElementById('res-quote').innerText = final.quote;
+}
+</script>
+</body>
+</html>
